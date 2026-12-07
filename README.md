@@ -30,6 +30,40 @@ For Blue Archive, follow the [getting-started guide](docs/blue-archive-get-start
 
 To run Onlystory in a browser, follow the [web app setup instructions](docs/standalone-app.md#using-the-web-app). Blue Archive stories require downloading the original files and selecting them in the app to import.
 
+### Configure a proxy for desktop downloads
+
+The desktop app fetches pinned Blue Archive originals with Electron's Node.js
+runtime. Electron 44.9.3 includes Node.js 24.22, which supports environment
+proxies when `NODE_USE_ENV_PROXY=1` is set. Set these variables in the same
+terminal before launching the app, replacing the example address with your
+HTTP/HTTPS proxy:
+
+```sh
+export HTTP_PROXY=http://proxy.example.com:8080
+export HTTPS_PROXY=http://proxy.example.com:8080
+export NO_PROXY=localhost,127.0.0.1
+export NODE_USE_ENV_PROXY=1
+# From the extracted Linux release directory:
+./onlystory-desktop
+```
+
+In PowerShell, set the same variables and launch the portable app in that
+window:
+
+```powershell
+$env:HTTP_PROXY = 'http://proxy.example.com:8080'
+$env:HTTPS_PROXY = 'http://proxy.example.com:8080'
+$env:NO_PROXY = 'localhost,127.0.0.1'
+$env:NODE_USE_ENV_PROXY = '1'
+.\Onlystory-0.3.1-portable-x64.exe
+```
+
+`HTTPS_PROXY` is the proxy used for the game's HTTPS CDN requests; `NO_PROXY`
+lists hosts that should connect directly. This setting applies to desktop
+downloads, not browser-based BA import, where you download the listed source
+files yourself. See the
+[Node.js proxy environment-variable reference](https://nodejs.org/learn/http/enterprise-network-configuration).
+
 ## Headless Linux deployment
 
 For a server without a desktop environment, deploy the **web app**, not the
@@ -97,14 +131,38 @@ Blue Archive reader with chapter navigation and English dialogue.
 
 ## Development
 
-Requires Node.js 22.12 or newer.
+### Build a desktop release from source
+
+You need Git, Node.js 22.12 or newer (Node.js 24 is recommended), npm, and an
+internet connection for npm packages and the pinned Electron, FFmpeg and Live2D
+build assets. No installed game or prepared private story library is needed to
+compile the app. On a clean checkout, the generated story catalogs are not in
+Git; `setup-ci` creates empty catalog placeholders so TypeScript can build. It
+does not recreate a maintainer's offline story library. To build:
 
 ```sh
+git clone https://github.com/StackExplode/onlystory.git
+cd onlystory
 npm ci
-npm run dev
+node scripts/setup-ci.mjs
+npm run desktop:build -- --platform=linux
 ```
 
-Open <http://127.0.0.1:4173>. Run `npm run check` before committing.
+The Linux command creates an x64 `.tar.gz` desktop release in `release/`.
+Run it on Linux; the resulting Electron app requires a graphical desktop to
+launch. To produce the Windows x64 portable executable and installer, build on
+Windows and run:
+
+```powershell
+npm run desktop:build -- --platform=win32
+```
+
+Windows packages are written to `release/` as well. These commands build
+artifacts locally; they do not upload or publish a GitHub Release. If your
+network uses a proxy, configure it before `npm ci` and the build as described
+above; Node.js 22 users need version 22.21 or newer for Node `fetch` proxy
+support. For browser development instead, run `npm run dev` and open
+<http://127.0.0.1:4173>. Run `npm run check` before committing.
 
 ### Read the host library from an iPad through Tailscale
 
