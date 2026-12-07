@@ -1,4 +1,4 @@
-"""Acquire the pinned original global database and export English source rows.
+"""Acquire the pinned original global database and export Traditional Chinese rows.
 
 Run with uv run --project .cache/ba-downloader python -X utf8
 scripts/ba-english-source.py. No translated dialogue enters the application shell.
@@ -105,7 +105,9 @@ def main():
         released.update(group for mode in event_modes if mode["EventContentId"] in events for group in mode["ScenarioGroupId"])
         save("availability.json", {"asOf": as_of, "groups": sorted(released & wanted), "modes": modes, "events": sorted(events)})
     save("provenance.json", {
-        "region": "GL", "language": "en", "gameVersion": SCHEMA["gameVersion"],
+        "region": "GL",
+        "language": "zh-TW",
+        "gameVersion": SCHEMA["gameVersion"],
         "source": SOURCE, "schema": SCHEMA["schemaSource"],
         "schemaCorrections": SCHEMA["verifiedCorrections"],
         "keySource": "https://ba.zmkimu.com/gl", "originalPath": original.relative_to(ROOT).as_posix(),

@@ -10,7 +10,7 @@ export function baSceneText(state: BaState, preferences: Preferences): BaState {
       fallback: 'プレイヤー',
       fallbackLocales: {
         ja: 'プレイヤー',
-        en: 'Sensei',
+        en: '老師',
         'zh-CN': 'プレイヤー',
       },
     });

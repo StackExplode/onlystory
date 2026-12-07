@@ -40,7 +40,7 @@ it('uses the same localized defaults as BA dialogue for blank and default names'
       expect(
         baSceneText(state, { ...defaultPreferences, playerName, textLocale })
           .title,
-      ).toBe(textLocale === 'en' ? 'Sensei' : 'プレイヤー');
+      ).toBe(textLocale === 'en' ? '老師' : 'プレイヤー');
     }
   }
 });

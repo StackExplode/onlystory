@@ -28,9 +28,9 @@ You can browse other collections while downloads run. If you quit before a queue
 
 ## Choose your language
 
-Use the **Reading language** selector at the bottom of the reader to switch between Japanese and English where available. It keeps your current passage. Japanese voices remain Japanese when you choose English text.
+Use the **Reading language** selector at the bottom of the reader to switch between Japanese and English mode where available. The existing English mode plays the official global Traditional Chinese story text. It keeps your current passage, and Japanese voices remain Japanese.
 
-The **EN** badge on a collection or story indicates verified official global English text. A collection can have English for only some of its stories. Stories without matched English retain Japanese dialogue and titles; this does not mean the download failed.
+The **EN** badge indicates that a story has aligned official global Traditional Chinese text for the English mode. A collection can have it for only some stories. Stories without matched Traditional Chinese text retain Japanese dialogue and titles; this does not mean the download failed.
 
 These settings are independent:
 

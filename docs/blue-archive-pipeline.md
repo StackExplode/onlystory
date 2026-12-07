@@ -5,7 +5,7 @@ pinned originals using [download recipes](ba-download-recipes.md). That importer
 shares this pipeline's story and scene compilers. It does not require the
 maintainer's prepared `public/private` library on the user's machine.
 
-Open `/games/ba` or `/read/ba/ba-jp-11000`. Prologue script 11000 has Japanese and verified official global English text, original backgrounds/CGs, six animated Spine characters and expressions, 118 Japanese voice clips, four looping music tracks and original sound effects, including emotion bubbles. All seven response prompts preserve their real branches. Reader saves, seeking, bookmarks and downloads use the common reader.
+Open `/games/ba` or `/read/ba/ba-jp-11000`. Prologue script 11000 has Japanese and verified official global Traditional Chinese text through the existing English mode, original backgrounds/CGs, six animated Spine characters and expressions, 118 Japanese voice clips, four looping music tracks and original sound effects, including emotion bubbles. All seven response prompts preserve their real branches. Reader saves, seeking, bookmarks and downloads use the common reader.
 
 ## Reproduce
 
@@ -69,11 +69,11 @@ The Japanese script and character-name table come from BA Archive revision `4ddc
 
 `import:ba` alone imports the script and uses visual assets when present. Without an asset manifest it prepares a labeled text-only episode. It caches source JSON under `.cache/ba-source/<revision>`, writes chapter/source/provenance under `public/private/ba-jp/11000`, and updates `src/generated/ba-stories.json`. Generated stories and game media are ignored by Git. Prepare them before building a fresh workspace.
 
-All 229 source rows remain intact: 136 text passages, seven choice prompts and 86 command-only rows, plus a synthetic completion node. Scene steps account for every row exactly once. Five prompts have a single clickable response; two numbered prompts branch and rejoin without entering sibling responses. IDs use the group and zero-based row, such as `11000:190`. `[USERNAME]` defaults to `プレイヤー` in Japanese and `Sensei` in English. Chinese is not advertised for BA, and untranslated English fields remain empty.
+All 229 source rows remain intact: 136 text passages, seven choice prompts and 86 command-only rows, plus a synthetic completion node. Scene steps account for every row exactly once. Five prompts have a single clickable response; two numbered prompts branch and rejoin without entering sibling responses. IDs use the group and zero-based row, such as `11000:190`. `[USERNAME]` defaults to `プレイヤー` in Japanese and `老師` in English mode. Traditional Chinese is not a separate BA language option; the English mode uses the Global `TextTw` field.
 
 The compiler rejects unknown commands/actions, unsupported flow and background effects, missing media, untranslated dialogue, unresolved speakers, orphan responses and broken scene alignment. Import tests additionally parse every original skeleton, verify referenced face animations and check every packaged byte against its manifest hash.
 
-## Official English and language switching
+## Global Traditional Chinese text and language switching
 
 `acquire:ba-english` verifies the original Nexon global `ExcelDB.db` for build
 `1.93.454564`, SHA-256
@@ -81,18 +81,19 @@ The compiler rejects unknown commands/actions, unsupported flow and background e
 The field layout comes from the published, exact-version
 [BA-FlatData archive](https://github.com/beichen23333/BA-FlatData/blob/c4a07d3006ffde30b2a7857d8cc2614c9fa996ba/GL1.93.454564.zip),
 whose SHA-256 is recorded in `scripts/ba-gl-schema-1.93.json`.
+The generated Global `ScenarioScriptExcel` definition confirms `TextTh` at field
+10, `TextTw` at field 11 and `TextEn` at field 12; the reader deliberately uses
+`TextTw` for its existing English-mode slot.
 The downloader's existing authenticated SQLCipher reader decodes the database.
 The application also verifies and decodes these same original bytes locally.
 No Onlystory service or asset proxy is involved.
 
-As of the pinned source's 2026-10-19 release gate, 1,519 of the 1,659 imported JP
-chapters have complete, aligned official English, covering 110,713 text passages
-and 8,177 choice prompts. The other 140 retain Japanese only. Of those, 113 groups
-are absent from the global source, six are not visibly open in its mode/event
-tables, two have different row counts, 17 have empty English dialogue, one has
-different choice identifiers and one has a different narrative anchor. Every
-withheld group and reason is listed in `ba-english-verification.json`.
-This describes the pinned sources, not every live regional release.
+The previous `TextEn` audit counted 1,519 aligned chapters, but that count does
+not establish Traditional Chinese coverage. The current publisher validates
+`TextTw` dialogue, choices and row alignment, and exposes the English mode only
+for chapters that pass those checks. A full-corpus `TextTw` coverage report
+requires rerunning the pinned source acquisition and publish steps; the previous
+English audit is not evidence of that coverage.
 
 The published global schema archive incorrectly narrows `ScenarioScriptExcel.GroupId`
 to Int32. The pinned original's eight-byte field for group `83300100100` contains
@@ -101,14 +102,15 @@ truncates it to `1695721476`. The committed snapshot corrects that field to Int6
 and records this evidence in `verifiedCorrections`. Its revised snapshot name
 also separates the corrected decoded-source cache. The regression test runs the
 actual whole-database exporter, including groups outside the imported library,
-before checking the advertised English corpus.
+before checking the advertised English-mode corpus.
 
 Alignment requires the same scenario group, row count, row order and selection
 group. Each row must retain its exact Korean narrative/choice anchor, or its
 exact Japanese text with the same speaker and command/choice role. Regional
 presentation waits and Japanese typo revisions can differ. Different branches,
-missing dialogue and missing translated speakers fail the whole chapter's
-English publication. Movies' command placeholders are not treated as dialogue.
+missing Traditional Chinese dialogue and missing translated speakers fail the
+whole chapter's English-mode publication. Movies' command placeholders are not
+treated as dialogue.
 Original Japanese source files and media remain unchanged.
 
 The shared language selector changes dialogue, speaker names, choices, caption
@@ -129,9 +131,9 @@ catalog search.
 
 `scripts/ba-localization.test.mjs` authenticates and decodes the actual global
 database using the application's WebCrypto/SQL.js implementation, then checks every
-advertised English passage, speaker, choice, scene-text row and unchanged JP
+advertised English-mode passage, speaker, choice, scene-text row and unchanged JP
 graph. `tests/ba-language.spec.ts` checks live switching, translated choice labels,
-branch identity, screen captions and saved-passage English resume. The PWA
+branch identity, screen captions and saved-passage English-mode resume. The PWA
 two-story folder-import test also switches Japanese/English after a cold offline
 launch. Representative playback does not mean every chapter was played manually.
 The [English browser verification record](ba-english-browser-verification.json)

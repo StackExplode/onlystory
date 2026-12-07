@@ -73,13 +73,20 @@ for (const episode of episodes) {
   }
   episode.textLocales = translated ? ['ja', 'en'] : ['ja'];
   episode.capabilities = episode.capabilities.filter(
-    (c) => c !== 'Official global English text',
+    (c) =>
+      ![
+        'Official global English text',
+        'Official global Traditional Chinese text (English mode)',
+      ].includes(c),
   );
-  if (translated) episode.capabilities.push('Official global English text');
+  if (translated)
+    episode.capabilities.push(
+      'Official global Traditional Chinese text (English mode)',
+    );
   episode.description = episode.description.replace(
-    /^JP Japanese (?:\+ official global English )?text/,
+    /^JP Japanese(?: text| \+ official global English text| \+ official global Traditional Chinese text \(English mode\))?/,
     translated
-      ? 'JP Japanese + official global English text'
+      ? 'JP Japanese + official global Traditional Chinese text (English mode)'
       : 'JP Japanese text',
   );
   Object.assign(episode, titles[episode.id]);
@@ -87,8 +94,8 @@ for (const episode of episodes) {
   const program = read(folder + 'scenes.json');
   for (const step of program.steps)
     for (const row of [...step.rows, ...(step.afterRows ?? [])]) {
-      if (source.content[row.row].TextEn === undefined) delete row.TextEn;
-      else row.TextEn = source.content[row.row].TextEn;
+      if (source.content[row.row].TextTw === undefined) delete row.TextTw;
+      else row.TextTw = source.content[row.row].TextTw;
     }
   if (translated) program.rowLocales = chapter.rowLocales;
   else delete program.rowLocales;
@@ -106,8 +113,8 @@ for (const episode of episodes) {
   save(folder + 'scenes.json', program);
   const evidence = read(folder + 'provenance.json');
   evidence.textLocales = episode.textLocales;
-  if (translated) evidence.english = provenance;
-  else delete evidence.english;
+  if (translated) evidence.globalTraditionalChinese = provenance;
+  else delete evidence.globalTraditionalChinese;
   save(folder + 'provenance.json', evidence);
 }
 fs.writeFileSync(
@@ -123,8 +130,8 @@ const report = {
   availabilityAsOf: availability.asOf,
   alignedChapters: ok.length,
   japaneseOnlyChapters: issues.length,
-  englishTextPassages: passages,
-  englishChoicePrompts: choices,
+  traditionalChineseTextPassages: passages,
+  traditionalChineseChoicePrompts: choices,
   chapters: ok,
   withheld: issues,
 };
@@ -134,5 +141,5 @@ fs.writeFileSync(
 );
 save(cache + 'alignment.json', { ok, issues });
 console.log(
-  `Published official English for ${ok.length}/${episodes.length} BA chapters, ${passages} passages, ${choices} choices`,
+  `Published official Traditional Chinese text in English mode for ${ok.length}/${episodes.length} BA chapters, ${passages} passages, ${choices} choices`,
 );

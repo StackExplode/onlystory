@@ -3,7 +3,7 @@ export interface BaRow {
   row: number;
   ScriptKr: string;
   TextJp: string;
-  TextEn?: string;
+  TextTw?: string;
   BGName: number;
   BGMId: number;
   Sound: string;
