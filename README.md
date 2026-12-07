@@ -22,13 +22,47 @@ Windows apps are unsigned. Linux needs a graphical desktop and Electron's system
 2. Download it, then choose **Read story**.
 3. Downloaded stories stay available offline. Progress saves automatically.
 
-**Blue Archive and Project SEKAI** download from the desktop app. **Girls' Frontline 1 & 2** currently need a separately prepared local library; their stories are not bundled.
+**Blue Archive and Project SEKAI** provide story downloads; **Girls' Frontline 1 & 2** currently need a separately prepared local library. Blue Archive files are fetched only after you select stories to download, not automatically when Onlystory starts. The desktop app downloads the required original files directly from the official game CDN and verifies them; you do not need to install the game or configure an account. In a browser, use **Import original files** to download the listed files yourself and select them (or their folder); the browser verifies and imports them locally.
 
 Event badges **JP / CN / EN** show supported dialogue languages. Availability varies by story.
 
 For Blue Archive, follow the [getting-started guide](docs/blue-archive-get-started.md) to download a whole collection, choose a dialogue language and set up the reader.
 
 To run Onlystory in a browser, follow the [web app setup instructions](docs/standalone-app.md#using-the-web-app). Blue Archive stories require downloading the original files and selecting them in the app to import.
+
+## Headless Linux deployment
+
+For a server without a desktop environment, deploy the **web app**, not the
+Linux desktop archive (which requires a graphical desktop). Download
+`Onlystory-web.zip` from the [latest release](https://github.com/kriss-spy/onlystory/releases/latest),
+extract it, and install Node.js 22.12 or newer on the server:
+
+```sh
+unzip Onlystory-web.zip -d onlystory-web
+cd onlystory-web
+node serve.mjs
+```
+
+The web server listens on `127.0.0.1:4173`. Keep it running with a service
+manager such as systemd, and put an HTTPS reverse proxy (for example, Nginx)
+in front of it for remote access. The included server intentionally does not
+bind to a public interface. HTTPS is required for browser installation and
+offline features on non-localhost addresses. See the [deployment guide](docs/deployment.md)
+for network, browser and hosting checks.
+
+The release web package is ready to run; a source checkout's build also needs
+the project's generated catalog metadata. Rebuilding app code is optional when
+using the release package.
+
+Onlystory does **not** download Blue Archive resources when the server starts.
+In the desktop app, select stories and start a download to fetch the required,
+pinned original game files directly; no installed game or manual file
+configuration is needed. In a headless web deployment, each reader uses the
+browser importer: download the files listed by **Import original files**, then
+select those files or their folder. The browser verifies the originals and
+prepares the selected stories on that device; the server does not fetch or
+store them. See the [Blue Archive import guide](docs/blue-archive-get-started.md#using-the-browser-version)
+for details.
 
 ## Screenshots
 
