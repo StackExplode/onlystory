@@ -1,0 +1,80 @@
+name: Build artifacts
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Which build target to produce
+        required: true
+        type: choice
+        default: web
+        options:
+          - windows-desktop
+          - linux-desktop
+          - web
+          - all
+
+permissions:
+  contents: read
+
+jobs:
+  web:
+    if: ${{ inputs.target == 'web' || inputs.target == 'all' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: node scripts/setup-ci.mjs
+      - run: npm run build
+      - run: npm run package:web
+      - uses: actions/upload-artifact@v4
+        with:
+          name: onlystory-web
+          path: release/Onlystory-web.zip
+          if-no-files-found: error
+          retention-days: 14
+
+  windows-desktop:
+    if: ${{ inputs.target == 'windows-desktop' || inputs.target == 'all' }}
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: node scripts/setup-ci.mjs
+      - run: npm run desktop:build -- --platform=win32
+      - uses: actions/upload-artifact@v4
+        with:
+          name: onlystory-windows-desktop-x64
+          path: release/*
+          if-no-files-found: error
+          retention-days: 14
+
+  linux-desktop:
+    if: ${{ inputs.target == 'linux-desktop' || inputs.target == 'all' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: node scripts/setup-ci.mjs
+      - run: npm run desktop:build -- --platform=linux
+      - uses: actions/upload-artifact@v4
+        with:
+          name: onlystory-linux-desktop-x64
+          path: release/*
+          if-no-files-found: error
+          retention-days: 14
