@@ -30,7 +30,11 @@ jobs:
           cache: npm
       - run: npm ci
       - run: node scripts/setup-ci.mjs
+      - name: Generate metadata-only Blue Archive chapter index
+        run: npm run build:ba-story-index
       - run: npm run build
+      - run: npm run test:ba-story-index
+      - run: npx vitest run src/downloads/ba-catalog.test.ts
       - run: npm run package:web
       - uses: actions/upload-artifact@v4
         with:
