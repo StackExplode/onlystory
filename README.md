@@ -4,15 +4,15 @@ Read stories from **Blue Archive, Project SEKAI, and Girls' Frontline 1 & 2** in
 
 ## Download
 
-[**Get the latest release**](https://github.com/kriss-spy/onlystory/releases/latest)
+[**Browse releases on StackExplode**](https://github.com/StackExplode/onlystory/releases)
 
-| Platform    | Download                                                                                                          | Open                                     |
-| ----------- | ----------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
-| Windows x64 | [Portable .exe](https://github.com/kriss-spy/onlystory/releases/latest/download/Onlystory-0.3.1-portable-x64.exe) | Run it. No installation needed.          |
-| Windows x64 | [Installer .exe](https://github.com/kriss-spy/onlystory/releases/latest/download/Onlystory-0.3.1-Setup-x64.exe)   | Install, then open Onlystory.            |
-| Linux x64   | [tar.gz](https://github.com/kriss-spy/onlystory/releases/latest/download/Onlystory-0.3.1-linux-x64.tar.gz)        | Extract, then run `./onlystory-desktop`. |
+| Platform    | Download                                                             | Open                                     |
+| ----------- | -------------------------------------------------------------------- | ---------------------------------------- |
+| Windows x64 | [Portable .exe](https://github.com/StackExplode/onlystory/releases)  | Run it. No installation needed.          |
+| Windows x64 | [Installer .exe](https://github.com/StackExplode/onlystory/releases) | Install, then open Onlystory.            |
+| Linux x64   | [tar.gz](https://github.com/StackExplode/onlystory/releases)         | Extract, then run `./onlystory-desktop`. |
 
-Windows apps are unsigned. Linux needs a graphical desktop and Electron's system libraries. See the release notes for verification details and checksums.
+The StackExplode fork currently has no published release assets; these links open its Releases page. Windows apps are unsigned. Linux needs a graphical desktop and Electron's system libraries.
 
 ## Get started
 
@@ -68,7 +68,7 @@ files yourself. See the
 
 For a server without a desktop environment, deploy the **web app**, not the
 Linux desktop archive (which requires a graphical desktop). Download
-`Onlystory-web.zip` from the [latest release](https://github.com/kriss-spy/onlystory/releases/latest),
+`Onlystory-web.zip` from the [StackExplode Releases page](https://github.com/StackExplode/onlystory/releases),
 extract it, and install Node.js 22.12 or newer on the server:
 
 ```sh
@@ -163,6 +163,23 @@ network uses a proxy, configure it before `npm ci` and the build as described
 above; Node.js 22 users need version 22.21 or newer for Node `fetch` proxy
 support. For browser development instead, run `npm run dev` and open
 <http://127.0.0.1:4173>. Run `npm run check` before committing.
+
+### Build the web release from source
+
+From the clone prepared above, build the web application and package it for
+local or hosted use:
+
+```sh
+npm run build
+npm run package:web
+```
+
+This writes `release/Onlystory-web.zip`. It contains the browser app and a
+loopback web server, but no desktop runtime, prepared private story library or
+game media. On another machine, extract the ZIP, install Node.js 22.12 or newer,
+and run `node serve.mjs`; see [headless Linux deployment](#headless-linux-deployment)
+for remote hosting. To work on the web app without creating a release archive,
+run `npm run dev` and open <http://127.0.0.1:4173>.
 
 ### Read the host library from an iPad through Tailscale
 
