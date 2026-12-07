@@ -8,6 +8,11 @@ input byte totals. The loader fetches a chapter's recipe when needed. Each recip
 contains original-file hashes, Unity object selectors, asset mappings and chapter
 metadata. Recipes do not contain story dialogue or media bodies.
 
+The `predev` and `prebuild` hooks run `scripts/build-ba-story-index.mjs` to
+materialize chapter and collection metadata from these recipes. The generated
+index contains no dialogue nodes or media; the browser builds a chapter locally
+after the user selects its original files.
+
 The existing prologue recipe uses the pinned BA Archive script and name table.
 Other chapters decode their rows and character names from the pinned official JP
 `ExcelDB.db`. The database importer verifies the complete encrypted input before

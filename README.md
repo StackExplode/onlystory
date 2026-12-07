@@ -138,7 +138,10 @@ internet connection for npm packages and the pinned Electron, FFmpeg and Live2D
 build assets. No installed game or prepared private story library is needed to
 compile the app. On a clean checkout, the generated story catalogs are not in
 Git; `setup-ci` creates empty catalog placeholders so TypeScript can build. It
-does not recreate a maintainer's offline story library. To build:
+does not recreate a maintainer's offline story library. The `predev` and
+`prebuild` hooks create the Blue Archive chapter index from the checked-in
+download recipes. It contains chapter and collection metadata, not story text
+or game media; readers still import original files in the browser. To build:
 
 ```sh
 git clone https://github.com/StackExplode/onlystory.git
@@ -167,7 +170,8 @@ support. For browser development instead, run `npm run dev` and open
 ### Build the web release from source
 
 From the clone prepared above, build the web application and package it for
-local or hosted use:
+local or hosted use. `npm run build` generates the metadata-only Blue Archive
+chapter index from the committed recipes:
 
 ```sh
 npm run build
