@@ -91,7 +91,7 @@ describe.skipIf(!chapter || !episode)('real BA prologue chapter', () => {
     ).toContain('プレイヤー');
     expect(
       passageText(node, { ...defaultPreferences, textLocale: 'en' }).text,
-    ).toContain('Sensei');
+    ).toContain('老師');
     expect(passageText(node, defaultPreferences).text).not.toContain('指挥官');
     expect(
       passageText(node, { ...defaultPreferences, playerName: '$&' }).text,

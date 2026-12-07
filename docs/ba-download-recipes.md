@@ -14,13 +14,13 @@ Other chapters decode their rows and character names from the pinned official JP
 decoding its tables with the committed version-specific schemas. The same original
 database supplies every chapter, so the desktop original-file cache can reuse it.
 
-Recipes for the 1,519 completely aligned, released chapters also include the
-pinned global English database as an original input. Both databases are verified
-before decoding. Chapter-wide row order, narrative anchors and choice groups must
-agree; English is withheld for the other 140 chapters. Translations include
-dialogue, speakers, player-name fallbacks, choices and authored text pauses.
-See [ba-english-verification.json](ba-english-verification.json) for exact source
-hashes, coverage and exclusions. English availability does not imply English
+Recipes that offer the existing English mode include the pinned global database
+as an original input. Both databases are verified before decoding. The importer
+uses the `TextTw` field for Traditional Chinese dialogue, speakers, choices,
+player-name fallbacks and authored text pauses, and withholds the mode unless
+the complete chapter aligns with Japanese row order, narrative anchors and
+choice groups. The earlier `TextEn` audit report does not establish current
+Traditional Chinese coverage. English-mode availability does not imply English
 voice audio.
 
 The official game CDN does not permit ordinary cross-origin browser downloads.

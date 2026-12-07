@@ -6756,7 +6756,7 @@
     "game": "ba",
     "story": "プロローグ",
     "title": "プロローグ · 11000",
-    "description": "JP Japanese + official global English text · 7 choice prompts · Original backgrounds, animated characters and music. Available Japanese voices.",
+    "description": "JP Japanese + official global Traditional Chinese text (English mode) · 7 choice prompts · Original backgrounds, animated characters and music. Available Japanese voices.",
     "category": "Main story",
     "order": 1,
     "date": "2021-02-04",
@@ -6769,7 +6769,7 @@
       "Spine characters",
       "Japanese voice",
       "Music and sound effects",
-      "Official global English text"
+      "Official global Traditional Chinese text (English mode)"
     ],
     "origin": "game",
     "textLocales": ["ja", "en"],

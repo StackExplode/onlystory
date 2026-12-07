@@ -43,9 +43,11 @@ Escape exits selection before downloading. Supported sources are:
 
 - Every imported Blue Archive JP story in the pinned library: Japanese text,
   Spine models, backgrounds, voices, music, effects and supported movies.
-  Completely aligned chapters also include official global English dialogue and
-  choices. Recipes cover the prologue, main, group and event stories. See
-  [the English coverage and exclusions](ba-english-verification.json).
+  The existing English mode uses Traditional Chinese dialogue and choices from
+  the official global database's `TextTw` field, only where the complete chapter
+  aligns with its Japanese passage graph. Recipes cover the prologue, main,
+  group and event stories. The earlier English-field coverage report does not
+  establish Traditional Chinese coverage.
 - Every imported Project SEKAI CN main-story and event chapter, with Japanese
   media: 125 main-story chapters and 1,498 event chapters in this snapshot.
   Browse or search the PJSK catalog by chapter or event title.

@@ -24,7 +24,7 @@ if (!chapters.length || (selected && chapters.length !== selected.size))
 const prepareOnly = process.argv.includes('--prepare');
 const imported = [];
 let english = null,
-  englishNames = null,
+  globalNames = null,
   englishProvenance = null,
   englishReleased = new Set(),
   titleLocales = {};
@@ -35,7 +35,7 @@ try {
       'utf8',
     ),
   );
-  englishNames = {
+  globalNames = {
     DataList: JSON.parse(
       await fs.readFile(
         path.join(root, '.cache/ba-gl-source/ScenarioCharacterNameExcel.json'),
@@ -153,10 +153,10 @@ for (const definition of chapters) {
         compiled,
         sources.story.data,
         { GroupId: definition.group, content: english[definition.group] },
-        englishNames,
+        globalNames,
       );
       hasEnglish = true;
-      provenance.english = englishProvenance;
+      provenance.globalTraditionalChinese = englishProvenance;
     } catch (error) {
       console.log(
         `BA ${definition.group} retains Japanese only: ${error.message}`,

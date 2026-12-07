@@ -6,7 +6,7 @@ import initSqlJs from 'sql.js';
 import { compileStory } from './ba-story.mjs';
 import {
   localizeBaChapter,
-  validateBaEnglishAlignment,
+  validateBaTranslationAlignment,
 } from './ba-localization.mjs';
 import {
   decodeRow,
@@ -32,17 +32,21 @@ const source = () => ({
   ],
 });
 const names = { DataList: [{ NameKR: '린', NameJP: 'リン', NameEN: 'Rin' }] };
-const english = () => ({
+const traditionalChinese = () => ({
   ...source(),
   content: source().content.map((r, i) => ({
     ...r,
-    TextEn: ['Hello[wa:300], [USERNAME].', '[s1] Yes\n[s2] No', 'Go.', 'Wait.'][
-      i
-    ],
+    TextTw: [
+      '你好[wa:300]，[USERNAME]。',
+      '[s1] 是\n[s2] 否',
+      '前進。',
+      '等待。',
+    ][i],
+    TextEn: ['Hello, [USERNAME].', '[s1] Yes\n[s2] No', 'Go.', 'Wait.'][i],
   })),
 });
 
-test('adds actual English text, speakers, choices and wait positions without changing passage identities or source bytes', () => {
+test('uses Traditional Chinese text, names and choices in English mode without changing passage identities or source bytes', () => {
   const original = source(),
     before = JSON.stringify(original);
   const chapter = compileStory(original, names),
@@ -52,12 +56,24 @@ test('adds actual English text, speakers, choices and wait positions without cha
       n.choices?.map((c) => [c.id, c.next]),
     ]);
   assert.equal(chapter.nodes[0].text.en, '');
-  localizeBaChapter(chapter, original, english(), names);
+  const translatedNames = {
+    DataList: [
+      { CharacterName: 0, NameKR: '린', NameTW: '小林', NameEN: 'Rin' },
+    ],
+  };
+  const translated = traditionalChinese();
+  localizeBaChapter(chapter, original, translated, translatedNames);
   assert.equal(JSON.stringify(original), before);
-  assert.equal(chapter.nodes[0].text.en, 'Hello, [USERNAME].');
-  assert.equal(chapter.nodes[0].speakerLocales.en, 'Rin');
-  assert.equal(chapter.nodes[0].playerName.fallbackLocales.en, 'Sensei');
-  assert.equal(chapter.nodes[1].choices[1].label.en, 'No');
+  assert.equal(chapter.nodes[0].text.en, '你好，[USERNAME]。');
+  assert.equal(chapter.nodes[0].speakerLocales.en, '小林');
+  assert.equal(chapter.nodes[0].playerName.fallbackLocales.en, '老師');
+  assert.equal(chapter.nodes[1].choices[1].label.en, '否');
+  assert.deepEqual(chapter.rowLocales.en, [
+    '你好[wa:300]，[USERNAME]。',
+    '[s1] 是\n[s2] 否',
+    '前進。',
+    '等待。',
+  ]);
   assert.deepEqual(
     chapter.nodes.map((n) => [
       n.id,
@@ -68,11 +84,11 @@ test('adds actual English text, speakers, choices and wait positions without cha
   );
 });
 
-test('withholds incomplete, reordered, wrong-speaker and wrong-branch translations', () => {
+test('withholds incomplete, reordered, wrong-speaker and wrong-branch Traditional Chinese translations', () => {
   for (const alter of [
     (s) => s.content.pop(),
     (s) => {
-      s.content[0].TextEn = '';
+      s.content[0].TextTw = '';
     },
     (s) => {
       s.content[0].ScriptKr = '3;다른사람;01;changed';
@@ -81,24 +97,44 @@ test('withholds incomplete, reordered, wrong-speaker and wrong-branch translatio
       s.content[2].SelectionGroup = 2;
     },
     (s) => {
-      s.content[1].TextEn = '[s1] Yes\n[s3] No';
+      s.content[1].TextTw = '[s1] 是\n[s3] 否';
     },
   ]) {
-    const changed = english();
+    const changed = traditionalChinese();
     alter(changed);
     assert.throws(
-      () => validateBaEnglishAlignment(source(), changed),
-      /BA English/,
+      () => validateBaTranslationAlignment(source(), changed),
+      /BA (?:translation|Traditional Chinese|narrative)/,
     );
   }
 });
 
 test('accepts regional presentation timing and exact Japanese anchors with the same speaker and choice role', () => {
-  const translated = english();
+  const translated = traditionalChinese();
   translated.content[0].ScriptKr += '\n#wait;500';
-  validateBaEnglishAlignment(source(), translated);
+  validateBaTranslationAlignment(source(), translated);
   translated.content[0].ScriptKr = '3;린;01;revised Korean typo';
-  validateBaEnglishAlignment(source(), translated);
+  validateBaTranslationAlignment(source(), translated);
+});
+
+test('the pinned Global schema maps Traditional Chinese to the TextTw slot, not TextEn', () => {
+  const fields = (type) =>
+    Object.fromEntries(
+      globalSchema.types[type].fields.map(({ name, field }) => [
+        name,
+        field.index,
+      ]),
+    );
+  const script = fields('ScenarioScriptExcel');
+  const localized = fields('LocalizeExcel');
+  const character = fields('ScenarioCharacterNameExcel');
+  assert.equal(script.TextTh, 10);
+  assert.equal(script.TextTw, 11);
+  assert.equal(script.TextEn, 12);
+  assert.equal(localized.Th, 3);
+  assert.equal(localized.Tw, 4);
+  assert.equal(localized.En, 5);
+  assert.equal(character.NameTW, 8);
 });
 
 const originalPath = '.cache/ba-gl-assets/gl/android/raw/tables/ExcelDB.db';
@@ -236,7 +272,7 @@ test(
           );
           assert.deepEqual(
             read(folder + 'scenes.json').rowLocales.en,
-            content.map((r) => r.TextEn ?? ''),
+            content.map((r) => r.TextTw ?? ''),
           );
         }
       } finally {

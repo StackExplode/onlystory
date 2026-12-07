@@ -3,10 +3,11 @@
 Updated 2026-10-21. The library includes 613 JP main-story/prologue segments across 26 collections, 68 Club group stories across 27 collections, and 978 event chapters across all 57 standard event collections. Main-story coverage follows all 480 visible, open, released Main/Prologue modes in pinned JP build 1.73.459696; its latest exposure date is 2026-08-19, and the event set runs from 2021-02-25 to 2026-09-23. See [pipeline reproduction, provenance and limits](blue-archive-pipeline.md).
 
 The BA adapter has its own compiler, scene format and renderer under `src/playback/ba`. It shares navigation, saves, bookmarks, voice controls and download storage with GFL2. It preserves every source row and actual branch rather than translating instructions into GFL2 commands. Japanese text and the BA player-name default are supported throughout the reader.
-Official English dialogue and choices are available in 1,519 completely aligned
-chapters. The remaining 140 chapters retain Japanese because the pinned global
-source is unreleased or cannot be safely aligned with the pinned Japanese chapter.
-See the per-chapter reasons in [the English verification record](ba-english-verification.json).
+The existing English story mode uses official global Traditional Chinese dialogue
+and choices when their `TextTw` rows completely align with the Japanese source;
+other chapters retain Japanese. The previously recorded English-field coverage
+does not establish Traditional Chinese coverage. See the [pipeline notes](blue-archive-pipeline.md)
+for the pinned schema mapping and validation behavior.
 The reader lists only dialogue languages supported by the current story. Catalog
 language controls event and chapter titles separately, and missing titles keep
 the original. Event language badges use JP, CN and EN across all four games.

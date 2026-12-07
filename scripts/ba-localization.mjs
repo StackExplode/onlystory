@@ -16,14 +16,14 @@ export function baNarrativeAnchor(row) {
     .join('\n');
 }
 
-export function validateBaEnglishAlignment(source, english) {
+export function validateBaTranslationAlignment(source, translatedSource) {
   if (
-    source.GroupId !== english?.GroupId ||
-    source.content.length !== english.content?.length
+    source.GroupId !== translatedSource?.GroupId ||
+    source.content.length !== translatedSource.content?.length
   )
-    throw Error('BA English source row count or group differs');
+    throw Error('BA translation source row count or group differs');
   for (const [index, row] of source.content.entries()) {
-    const translated = english.content[index];
+    const translated = translatedSource.content[index];
     const role = (r) =>
       baNarrativeAnchor(r)
         .split('\n')
@@ -47,38 +47,45 @@ export function validateBaEnglishAlignment(source, english) {
         !sameJapaneseAnchor)
     )
       throw Error(
-        `BA English narrative/branch identity differs at ${source.GroupId}:${index}`,
+        `BA narrative/branch identity differs at ${source.GroupId}:${index}`,
       );
     // The database uses a command placeholder in TextJp for some movie rows.
     // It is not dialogue and has no translated text in the global source.
     const moviePlaceholder = /^#(?:video|videons2);/.test(row.TextJp.trim());
-    if (row.TextJp.trim() && !moviePlaceholder && !translated.TextEn?.trim())
-      throw Error(`BA English dialogue missing at ${source.GroupId}:${index}`);
+    if (row.TextJp.trim() && !moviePlaceholder && !translated.TextTw?.trim())
+      throw Error(
+        `BA Traditional Chinese dialogue missing at ${source.GroupId}:${index}`,
+      );
     const keys = (text) =>
       [...text.matchAll(/^\[n?s(\d*)\]/gm)].map((m) => m[1]);
     if (
       JSON.stringify(keys(row.TextJp)) !==
-      JSON.stringify(keys(translated.TextEn ?? ''))
+      JSON.stringify(keys(translated.TextTw ?? ''))
     )
       throw Error(
-        `BA English choice identities differ at ${source.GroupId}:${index}`,
+        `BA Traditional Chinese choice identities differ at ${source.GroupId}:${index}`,
       );
   }
 }
 
-export function localizeBaChapter(chapter, source, english, characters) {
-  validateBaEnglishAlignment(source, english);
-  const corrected = applyBaSourceCorrections(english);
+export function localizeBaChapter(
+  chapter,
+  source,
+  translatedSource,
+  characters,
+) {
+  validateBaTranslationAlignment(source, translatedSource);
+  const corrected = applyBaSourceCorrections(translatedSource);
   const names = new Map(
-    (characters?.DataList ?? []).map((c) => [c.CharacterName, c.NameEN]),
+    (characters?.DataList ?? []).map((c) => [c.CharacterName, c.NameTW]),
   );
   const koreanNames = new Map(
-    (characters?.DataList ?? []).map((c) => [c.NameKR, c.NameEN]),
+    (characters?.DataList ?? []).map((c) => [c.NameKR, c.NameTW]),
   );
   for (const node of chapter.nodes) {
     if (!node.source) continue;
-    const translated = english.content[node.source.row];
-    const text = translated.TextEn ?? '';
+    const translated = translatedSource.content[node.source.row];
+    const text = translated.TextTw ?? '';
     node.text.en =
       node.kind === 'choice' || /#timelineNS;/.test(translated.ScriptKr)
         ? ''
@@ -93,7 +100,7 @@ export function localizeBaChapter(chapter, source, english, characters) {
       }
     }
     if (node.speaker) {
-      let englishName;
+      let localizedName;
       for (const line of corrected.content[node.source.row].ScriptKr.split(
         '\n',
       ).map(canonicalBaScriptLine)) {
@@ -102,7 +109,7 @@ export function localizeBaChapter(chapter, source, english, characters) {
           (parts[0] === '#na' && parts.length >= 3) ||
           (/^[1-5]$/.test(parts[0]) && parts.length >= 4)
         ) {
-          englishName =
+          localizedName =
             names.get(scriptNameHash(parts[1])) ??
             koreanNames.get(parts[1]) ??
             (parts[1].startsWith('통신')
@@ -110,10 +117,11 @@ export function localizeBaChapter(chapter, source, english, characters) {
               : undefined);
         }
       }
-      if (!englishName) throw Error(`BA English speaker missing at ${node.id}`);
+      if (!localizedName)
+        throw Error(`BA Traditional Chinese speaker missing at ${node.id}`);
       node.speakerLocales = {
         ja: node.speaker,
-        en: englishName,
+        en: localizedName,
         'zh-CN': node.speaker,
       };
     }
@@ -123,11 +131,13 @@ export function localizeBaChapter(chapter, source, english, characters) {
     };
     node.playerName.fallbackLocales = {
       ja: 'プレイヤー',
-      en: 'Sensei',
+      en: '老師',
       'zh-CN': 'プレイヤー',
     };
   }
   // Command-only caption and location rows also need a real translation.
-  chapter.rowLocales = { en: english.content.map((row) => row.TextEn ?? '') };
+  chapter.rowLocales = {
+    en: translatedSource.content.map((row) => row.TextTw ?? ''),
+  };
   return chapter;
 }
